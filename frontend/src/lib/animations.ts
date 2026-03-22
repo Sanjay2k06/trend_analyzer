@@ -1,0 +1,27 @@
+import { Variants } from "framer-motion";
+
+export const anim01FadeUp: Variants = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.45 } } };
+export const anim02FadeDown: Variants = { hidden: { opacity: 0, y: -24 }, show: { opacity: 1, y: 0, transition: { duration: 0.45 } } };
+export const anim03FadeLeft: Variants = { hidden: { opacity: 0, x: 30 }, show: { opacity: 1, x: 0, transition: { duration: 0.5 } } };
+export const anim04FadeRight: Variants = { hidden: { opacity: 0, x: -30 }, show: { opacity: 1, x: 0, transition: { duration: 0.5 } } };
+export const anim05ScaleIn: Variants = { hidden: { opacity: 0, scale: 0.92 }, show: { opacity: 1, scale: 1, transition: { duration: 0.4 } } };
+export const anim06RotateIn: Variants = { hidden: { opacity: 0, rotate: -3, scale: 0.95 }, show: { opacity: 1, rotate: 0, scale: 1, transition: { duration: 0.45 } } };
+export const anim07StaggerContainer: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.08 } } };
+export const anim08CardLift: Variants = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.32 } } };
+export const anim09CardLiftDelay: Variants = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.45, delay: 0.1 } } };
+export const anim10CardLiftDelay2: Variants = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.48, delay: 0.2 } } };
+export const anim11Pop: Variants = { hidden: { opacity: 0, scale: 0.85 }, show: { opacity: 1, scale: 1, transition: { type: "spring", stiffness: 190, damping: 16 } } };
+export const anim12SlideMask: Variants = { hidden: { clipPath: "inset(0 100% 0 0)" }, show: { clipPath: "inset(0 0% 0 0)", transition: { duration: 0.6 } } };
+export const anim13BlurIn: Variants = { hidden: { opacity: 0, filter: "blur(8px)" }, show: { opacity: 1, filter: "blur(0px)", transition: { duration: 0.45 } } };
+export const anim14GrowWidth: Variants = { hidden: { width: 0 }, show: { width: "100%", transition: { duration: 0.7 } } };
+export const anim15SkewIn: Variants = { hidden: { opacity: 0, x: -25, skewX: -5 }, show: { opacity: 1, x: 0, skewX: 0, transition: { duration: 0.42 } } };
+export const anim16PulseEnter: Variants = { hidden: { opacity: 0, scale: 0.97 }, show: { opacity: 1, scale: [1, 1.01, 1], transition: { duration: 0.8 } } };
+export const anim17FlipY: Variants = { hidden: { opacity: 0, rotateY: 50 }, show: { opacity: 1, rotateY: 0, transition: { duration: 0.52 } } };
+export const anim18FloatIn: Variants = { hidden: { opacity: 0, y: 35 }, show: { opacity: 1, y: [0, -4, 0], transition: { duration: 1.0 } } };
+export const anim19SlideUpSoft: Variants = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.35 } } };
+export const anim20RevealScaleX: Variants = { hidden: { scaleX: 0, originX: 0 }, show: { scaleX: 1, originX: 0, transition: { duration: 0.5 } } };
+export const anim21RevealScaleY: Variants = { hidden: { scaleY: 0, originY: 1 }, show: { scaleY: 1, originY: 1, transition: { duration: 0.5 } } };
+export const anim22TiltIn: Variants = { hidden: { opacity: 0, rotate: 1.8, y: 16 }, show: { opacity: 1, rotate: 0, y: 0, transition: { duration: 0.42 } } };
+export const anim23ZoomOutIn: Variants = { hidden: { opacity: 0, scale: 1.08 }, show: { opacity: 1, scale: 1, transition: { duration: 0.5 } } };
+export const anim24WaveIn: Variants = { hidden: { opacity: 0, x: -12 }, show: { opacity: 1, x: [0, 4, 0], transition: { duration: 0.6 } } };
+export const anim25ModalIn: Variants = { hidden: { opacity: 0, y: 26, scale: 0.96 }, show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.28 } }, exit: { opacity: 0, y: 20, scale: 0.98, transition: { duration: 0.22 } } };

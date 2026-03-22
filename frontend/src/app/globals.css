@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* New Professional Beige/Brown Color Palette */
+  --color-canvas: #E6C7B2;          /* Primary Background - Warm Beige */
+  --color-panel: #F5E6DA;            /* Secondary Background - Light Cream */
+  --color-card: #D9B7A3;             /* Card Background - Soft Beige */
+  --color-accent: #8B5E3C;           /* Accent / Button - Coffee Brown */
+  --color-accent-2: #C89B7B;         /* Highlight - Light Coffee */
+  --color-text: #000000;             /* Text Primary - Black */
+  --color-muted: #333333;            /* Text Secondary - Dark Gray */
+  --color-border: #C89B7B;           /* Border color - Light Coffee */
+  --color-dark: #2C1F1A;             /* Dark Section - Dark Coffee Brown */
+  --color-white: #FFFFFF;            /* Pure White */
+  
+  /* Legacy compatibility aliases */
+  --warm-beige: #E6C7B2;
+  --light-cream: #F5E6DA;
+  --soft-beige: #D9B7A3;
+  --coffee-brown: #8B5E3C;
+  --light-coffee: #C89B7B;
+  --dark-brown: #3A2A24;
+  --soft-brown: #7A5C4D;
+  --dark-coffee: #2C1F1A;
+}
+
+* {
+  border-color: var(--color-border);
+}
+
+html,
+body {
+  background:
+    radial-gradient(circle at 15% -10%, rgba(139, 94, 60, 0.08), transparent 35%),
+    radial-gradient(circle at 90% 20%, rgba(200, 155, 123, 0.06), transparent 45%),
+    linear-gradient(180deg, #E6C7B2 0%, #F5E6DA 60%, #E6C7B2 100%);
+  color: var(--color-text);
+  min-height: 100%;
+}
+
+::selection {
+  background: rgba(139, 94, 60, 0.3);
+  color: var(--color-white);
+}
+
+.grid-noise {
+  background-image:
+    linear-gradient(rgba(58, 42, 36, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(58, 42, 36, 0.02) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.card-lift {
+  transition: transform 280ms ease, border-color 280ms ease, box-shadow 280ms ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-4px);
+  border-color: rgba(200, 169, 126, 0.6);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
+}
+
+.ui-input,
+.ui-select,
+.ui-textarea {
+  width: 100%;
+  border: 1px solid var(--warm-grey);
+  background: var(--vanilla-cream);
+  color: var(--mocha-earth);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.ui-textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+
+.ui-input::placeholder,
+.ui-textarea::placeholder {
+  color: var(--warm-grey);
+}
+
+.ui-input:focus,
+.ui-select:focus,
+.ui-textarea:focus {
+  outline: none;
+  border-color: var(--soft-gold);
+  box-shadow: 0 0 0 3px rgba(200, 169, 126, 0.2);
+}
+
+.ui-btn {
+  border-radius: 0.75rem;
+  padding: 0.7rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}

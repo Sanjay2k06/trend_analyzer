@@ -1,0 +1,237 @@
+"use client";
+
+import { ChangeEvent, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+
+import { LoadingSkeleton } from "@/components/common/loading-skeleton";
+import { SentimentPie } from "@/components/dashboard/sentiment-pie";
+import { TimelineChart } from "@/components/dashboard/timeline-chart";
+import { Footer } from "@/components/layout/footer";
+import { Navbar } from "@/components/layout/navbar";
+import { fetchSessionArticles, fetchTrends, runAnalysis } from "@/lib/api";
+import {
+  anim01FadeUp,
+  anim05ScaleIn,
+  anim07StaggerContainer,
+  anim08CardLift,
+  anim19SlideUpSoft,
+  anim25ModalIn,
+} from "@/lib/animations";
+import { Article } from "@/lib/types";
+import { exportArticlesToCSV, exportAnalysisToJSON, copyAnalysisToClipboard, generateShareableLink } from "@/lib/export";
+import { toast } from "@/lib/notifications";
+
+export default function DashboardPage() {
+  const [keyword, setKeyword] = useState("AI");
+  const [loading, setLoading] = useState(false);
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [timeline, setTimeline] = useState<Array<{ date: string; positive: number; neutral: number; negative: number }>>([]);
+  const [summary, setSummary] = useState({ positive: 0, negative: 0, neutral: 0, total: 0, confidence: 0 });
+  const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const onAnalyze = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const analysisRes = await runAnalysis(keyword, false, { includeTwitter: false });
+      if (!("positive_count" in analysisRes)) {
+        throw new Error("Analysis did not return summary payload");
+      }
+
+      setSummary({
+        positive: analysisRes.positive_count,
+        negative: analysisRes.negative_count,
+        neutral: analysisRes.neutral_count,
+        total: analysisRes.total_articles,
+        confidence: analysisRes.average_confidence,
+      });
+
+      const [sessionArticlesRes, trendsRes] = await Promise.all([
+        fetchSessionArticles(analysisRes.session_id, { page: 1, pageSize: 15 }),
+        fetchTrends(7),
+      ]);
+      setArticles(sessionArticlesRes.items);
+      setTimeline(trendsRes.sentiment_timeline);
+      toast.success("Analysis completed successfully!");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to run analysis";
+      setError(message);
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleExportCSV = () => {
+    exportArticlesToCSV(articles, `${keyword}-articles.csv`);
+    toast.success("Articles exported to CSV!");
+  };
+
+  const handleExportJSON = () => {
+    exportAnalysisToJSON(
+      {
+        summary,
+        articles,
+        timeline,
+        keyword,
+        timestamp: new Date().toISOString(),
+      },
+      `${keyword}-analysis.json`,
+    );
+    toast.success("Analysis exported to JSON!");
+  };
+
+  const handleShare = async () => {
+    try {
+      await copyAnalysisToClipboard({ keyword, summary });
+      toast.success("Analysis copied to clipboard!");
+    } catch (err) {
+      toast.error("Failed to copy to clipboard");
+    }
+  };
+
+  const timelineData = useMemo(
+    () =>
+      timeline.map((item: { date: string; positive: number; neutral: number; negative: number }) => ({
+        label: item.date.slice(5),
+        positive: item.positive,
+        neutral: item.neutral,
+        negative: item.negative,
+      })),
+    [timeline],
+  );
+
+  return (
+    <main>
+      <Navbar />
+      <motion.section variants={anim07StaggerContainer} initial="hidden" animate="show" className="mx-auto w-full max-w-7xl px-6 py-10 lg:px-10">
+        <motion.div variants={anim01FadeUp} className="rounded-2xl border border-border bg-panel p-5">
+          <h1 className="font-[var(--font-headline)] text-3xl">Dashboard</h1>
+          <p className="mt-2 text-sm text-muted">Run analysis by keyword and monitor sentiment behavior in real time.</p>
+          <div className="mt-6 flex flex-col gap-3 md:flex-row">
+            <input
+              value={keyword}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setKeyword(e.target.value)}
+              className="ui-input"
+              placeholder="Enter keyword (e.g. AI, NVIDIA, OpenAI)"
+            />
+            <button
+              onClick={onAnalyze}
+              disabled={loading}
+              className="ui-btn rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-[#4b3935] transition hover:bg-accent2 disabled:opacity-60"
+            >
+              {loading ? "Analyzing..." : "Start Analysis"}
+            </button>
+          </div>
+          {error ? <p className="mt-3 text-sm text-red-400">{error}</p> : null}
+        </motion.div>
+
+        <motion.div variants={anim05ScaleIn} className="mt-6 grid gap-3 md:grid-cols-4">
+          <div className="rounded-xl border border-border bg-panel p-4 text-sm text-muted">Total Articles: <span className="text-text">{summary.total}</span></div>
+          <div className="rounded-xl border border-border bg-panel p-4 text-sm text-muted">Positive: <span className="text-text">{summary.positive}</span></div>
+          <div className="rounded-xl border border-border bg-panel p-4 text-sm text-muted">Negative: <span className="text-text">{summary.negative}</span></div>
+          <div className="rounded-xl border border-border bg-panel p-4 text-sm text-muted">Avg Confidence: <span className="text-text">{summary.confidence.toFixed(2)}</span></div>
+        </motion.div>
+
+        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+          <motion.div variants={anim08CardLift} className="rounded-2xl border border-border bg-panel p-5">
+            <h2 className="text-lg">Sentiment Overview</h2>
+            {loading ? <LoadingSkeleton className="mt-4 h-[250px]" /> : <SentimentPie positive={summary.positive} negative={summary.negative} neutral={summary.neutral} />}
+          </motion.div>
+
+          <motion.div variants={anim08CardLift} className="rounded-2xl border border-border bg-panel p-5">
+            <h2 className="text-lg">Trend Timeline</h2>
+            {loading ? <LoadingSkeleton className="mt-4 h-[250px]" /> : <TimelineChart data={timelineData} />}
+          </motion.div>
+        </div>
+
+        <motion.div variants={anim19SlideUpSoft} className="mt-8 rounded-2xl border border-border bg-panel p-5">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg">Analyzed Articles</h2>
+            {articles.length > 0 && (
+              <div className="flex gap-2">
+                <button
+                  onClick={handleExportCSV}
+                  className="px-3 py-1.5 text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+                >
+                  Export CSV
+                </button>
+                <button
+                  onClick={handleExportJSON}
+                  className="px-3 py-1.5 text-xs font-medium bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
+                >
+                  Export JSON
+                </button>
+                <button
+                  onClick={handleShare}
+                  className="px-3 py-1.5 text-xs font-medium bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
+                >
+                  📋 Share
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="mt-4 overflow-x-auto">
+            <table className="min-w-full text-left text-sm">
+              <thead className="text-xs uppercase tracking-wide text-muted">
+                <tr>
+                  <th className="pb-3">Title</th>
+                  <th className="pb-3">Source</th>
+                  <th className="pb-3">Sentiment</th>
+                  <th className="pb-3">Confidence</th>
+                  <th className="pb-3">Published</th>
+                </tr>
+              </thead>
+              <tbody>
+                {articles.map((article, index) => (
+                  <tr key={`${article.url}-${index}`} className="cursor-pointer border-t border-border hover:bg-white/5" onClick={() => setSelectedArticle(article)}>
+                    <td className="py-3 pr-4">{article.title}</td>
+                    <td className="py-3 pr-4 text-muted">{article.source}</td>
+                    <td className="py-3 pr-4 capitalize">{article.sentiment_label ?? "neutral"}</td>
+                    <td className="py-3 pr-4">{(article.confidence_score ?? 0).toFixed(2)}</td>
+                    <td className="py-3 text-muted">{article.published_at ? new Date(article.published_at).toLocaleDateString() : "-"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </motion.div>
+      </motion.section>
+
+      <AnimatePresence>
+        {selectedArticle ? (
+          <motion.div
+            variants={anim25ModalIn}
+            initial="hidden"
+            animate="show"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+            onClick={() => setSelectedArticle(null)}
+          >
+            <motion.article
+              variants={anim25ModalIn}
+              initial="hidden"
+              animate="show"
+              exit="exit"
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[85vh] w-full max-w-2xl overflow-auto rounded-2xl border border-border bg-[#121820] p-6"
+            >
+              <h3 className="font-[var(--font-headline)] text-2xl">{selectedArticle.title}</h3>
+              <p className="mt-3 text-sm text-muted">{selectedArticle.source}</p>
+              <p className="mt-2 text-xs uppercase tracking-wide text-accent">
+                {selectedArticle.sentiment_label ?? "neutral"} | {(selectedArticle.confidence_score ?? 0).toFixed(2)}
+              </p>
+              <p className="mt-5 text-sm leading-relaxed text-[#d6ddcc]">{selectedArticle.content || "No content available."}</p>
+              <a href={selectedArticle.url} target="_blank" rel="noreferrer" className="mt-5 inline-block text-sm text-accent hover:text-accent2">
+                Open original article
+              </a>
+            </motion.article>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+
+      <Footer />
+    </main>
+  );
+}
